@@ -1,0 +1,10 @@
+flask
+numpy
+pandas
+scikit-learn
+xgboost
+joblib
+pillow
+opencv-python-headless
+tensorflow-cpu
+streamlit

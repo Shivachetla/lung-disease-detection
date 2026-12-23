@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Combined Assessment — Lung Disease Prediction{% endblock %}
+{% block content %}
+
+<div class="panel-header">
+  <h1>Combined Multimodal Assessment</h1>
+  <p>
+    Submit the risk-factor questionnaire and an X-ray together. Each model scores your
+    submission independently, and the two results are fused into one verdict.
+  </p>
+</div>
+
+<div class="panel">
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="POST" enctype="multipart/form-data">
+    <div class="form-section">
+      <p class="form-section-title">Chest X-ray</p>
+      <div class="dropzone" data-preview-target="#image-preview">
+        <input type="file" name="file" accept="image/*" required>
+        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+        <div class="dropzone-title">Drag &amp; drop an X-ray, or click to browse</div>
+        <div class="dropzone-hint">JPG, JPEG or PNG</div>
+      </div>
+      <div class="preview-frame" id="image-preview" hidden>
+        <img src="" alt="Selected X-ray preview">
+      </div>
+    </div>
+
+    {% include "_tabular_fields.html" %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Run Combined Assessment</button>
+    </div>
+  </form>
+</div>
+
+{% if combined_result %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <h3>Combined Verdict</h3>
+    <p class="result-label">{{ combined_result.risk_level }} Overall Risk</p>
+    <span class="risk-badge {{ combined_result.risk_level }}">{{ combined_result.risk_level }} Risk</span>
+    <div class="meter">
+      <div class="meter-fill" style="width: {{ (combined_result.combined_score * 100) | round(1) }}%"></div>
+    </div>
+    <div class="meter-caption">
+      <span>Fused risk score</span>
+      <span>{{ (combined_result.combined_score * 100) | round(1) }}%</span>
+    </div>
+    <p class="agreement-note">
+      {% if combined_result.models_agree %}
+        <strong>Both models agree</strong> on this assessment.
+      {% else %}
+        <strong>The two models disagree</strong> —
+        {{ combined_result.flagged_by | join(" and ") if combined_result.flagged_by else "neither model" }}
+        flagged elevated risk. Treat this as a prompt for follow-up, not a confident joint verdict.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="result-card">
+    <h3>Risk-Factor Model</h3>
+    <p class="result-label">{{ tabular_result.label }}</p>
+    <span class="risk-badge {{ tabular_result.risk_level }}">{{ tabular_result.risk_level }} Risk</span>
+    <div class="meter">
+      <div class="meter-fill" style="width: {{ (tabular_result.probability * 100) | round(1) }}%"></div>
+    </div>
+    <div class="meter-caption">
+      <span>Probability</span>
+      <span>{{ (tabular_result.probability * 100) | round(1) }}%</span>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <h3>X-ray Model</h3>
+    <p class="result-label">{{ image_result.label }}</p>
+    <span class="risk-badge {{ image_result.risk_level }}">{{ image_result.risk_level }} Risk</span>
+    <div class="meter">
+      <div class="meter-fill" style="width: {{ (image_result.disease_probability * 100) | round(1) }}%"></div>
+    </div>
+    <div class="meter-caption">
+      <span>Disease probability</span>
+      <span>{{ (image_result.disease_probability * 100) | round(1) }}%</span>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Lung Disease Prediction — Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <span class="eyebrow">Screening demo</span>
+  <h1>Understand your lung health from two angles</h1>
+  <p>
+    Run a risk-factor questionnaire, analyze a chest X-ray, or combine both
+    for a single, more complete assessment.
+  </p>
+</section>
+
+<section class="card-grid">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11H3v10h6V11z"/><path d="M15 3h6v18h-6z"/><path d="M9 21V7a3 3 0 0 1 6 0"/></svg>
+    </div>
+    <h3>Risk-Factor Questionnaire</h3>
+    <p>Answer questions about lifestyle, environment, and symptoms. A model trained on clinical risk-factor data estimates your lung cancer risk.</p>
+    <a class="card-link" href="{{ url_for('predict_tabular') }}">Start questionnaire →</a>
+  </div>
+
+  <div class="feature-card accent">
+    <div class="feature-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    </div>
+    <h3>X-ray Image Scan</h3>
+    <p>Upload a chest X-ray. A fine-tuned MobileNet CNN classifies it as Normal, Tuberculosis, COVID-19, or Bacterial/Viral Pneumonia.</p>
+    <a class="card-link" href="{{ url_for('predict_image') }}">Analyze an X-ray →</a>
+  </div>
+
+  <div class="feature-card">
+    <span class="badge-recommended">Multimodal</span>
+    <div class="feature-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    </div>
+    <h3>Combined Assessment</h3>
+    <p>Submit both the questionnaire and an X-ray in one go. The two independent model outputs are fused into a single risk verdict.</p>
+    <a class="card-link" href="{{ url_for('predict_combined') }}">Run combined assessment →</a>
+  </div>
+</section>
+
+{% endblock %}

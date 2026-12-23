@@ -1,0 +1,46 @@
+{# Shared risk-factor questionnaire fields, included by predict_tabular.html and predict_combined.html #}
+
+<div class="form-section">
+  <p class="form-section-title">Demographics &amp; Clinical Assessment</p>
+  <div class="form-grid">
+    <div class="field">
+      <label for="age">Age</label>
+      <input type="number" id="age" name="age" min="1" max="120" value="{{ age }}" required>
+    </div>
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" required>
+        {% for option in gender_options %}
+        <option value="{{ option }}" {{ "selected" if gender == option else "" }}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="level">Clinically Assessed Risk Level (if known)</label>
+      <select id="level" name="level" required>
+        {% for option in level_options %}
+        <option value="{{ option }}" {{ "selected" if level == option else "" }}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <p class="form-section-title">Lifestyle, Environment &amp; Symptoms</p>
+  <p style="color: var(--text-muted); font-size: 0.85rem; margin: -10px 0 18px;">
+    Rate each factor on its own scale, from minimal (left) to severe (right).
+  </p>
+  <div class="form-grid">
+    {% for column, field_name, lo, hi in slider_fields %}
+    <div class="slider-field">
+      <div class="slider-top">
+        <label for="{{ field_name }}">{{ column }}</label>
+        <span class="slider-value" data-value-for="{{ field_name }}">{{ values[field_name] }}</span>
+      </div>
+      <input type="range" id="{{ field_name }}" name="{{ field_name }}" min="{{ lo }}" max="{{ hi }}" value="{{ values[field_name] }}">
+      <div class="scale-labels"><span>{{ lo }}</span><span>{{ hi }}</span></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>

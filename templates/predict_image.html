@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}X-ray Scan — Lung Disease Prediction{% endblock %}
+{% block content %}
+
+<div class="panel-header">
+  <h1>Chest X-ray Analysis</h1>
+  <p>Upload a chest X-ray image. A fine-tuned MobileNet CNN classifies it across five categories.</p>
+</div>
+
+<div class="panel">
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+  <form method="POST" enctype="multipart/form-data">
+    <div class="dropzone" data-preview-target="#image-preview">
+      <input type="file" name="file" accept="image/*" required>
+      <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4"/><path d="M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+      <div class="dropzone-title">Drag &amp; drop an X-ray, or click to browse</div>
+      <div class="dropzone-hint">JPG, JPEG or PNG</div>
+    </div>
+    <div class="preview-frame" id="image-preview" hidden>
+      <img src="" alt="Selected X-ray preview">
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Analyze X-ray</button>
+    </div>
+  </form>
+</div>
+
+{% if result %}
+<div class="result-grid">
+  <div class="result-card highlight">
+    <h3>X-ray Model Result</h3>
+    <p class="result-label">{{ result.label }}</p>
+    <span class="risk-badge {{ result.risk_level }}">{{ result.risk_level }} Risk</span>
+    <div class="meter">
+      <div class="meter-fill" style="width: {{ (result.disease_probability * 100) | round(1) }}%"></div>
+    </div>
+    <div class="meter-caption">
+      <span>Disease probability</span>
+      <span>{{ (result.disease_probability * 100) | round(1) }}%</span>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <h3>Class Probabilities</h3>
+    <div class="prob-bars">
+      {% for label, prob in result.class_probabilities.items() %}
+      <div class="prob-bar-row">
+        <span>{{ label }}</span>
+        <span>{{ (prob * 100) | round(1) }}%</span>
+        <div class="prob-bar-track"><div class="prob-bar-fill" style="width: {{ (prob * 100) | round(1) }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<div class="disclaimer">
+  This estimate comes from the image model only. For a fuller picture, try the
+  <a href="{{ url_for('predict_combined') }}">combined assessment</a>, which also factors
+  in your risk-factor questionnaire.
+</div>
+{% endif %}
+
+{% endblock %}
